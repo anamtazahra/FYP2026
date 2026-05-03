@@ -1,47 +1,67 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
+/// <summary>
+/// Left-side Hajj / Umrah panels. Wire a third button to <see cref="OnHajjOverviewClicked"/> if you add
+/// a separate "Hajj" button next to "Hajj Guidance" and "Umrah Guidance".
+/// </summary>
 public class GuidanceManager : MonoBehaviour
 {
     public GameObject hajjPanel;
     public GameObject umrahPanel;
 
+    [Header("Optional wiring (assign in Inspector)")]
+    public CameraSwitcher hajjCamera;
+    public UmrahCameraSwitcher umrahCamera;
+
     void Update()
     {
-        // Agar mouse click ho
-        if (Input.GetMouseButtonDown(0))
-        {
-            // Agar click UI button par nahi hua
-            if (!EventSystem.current.IsPointerOverGameObject())
-            {
-                // Dono panels close kar do
-                if (hajjPanel.activeSelf)
-                    hajjPanel.SetActive(false);
+        if (!Input.GetMouseButtonDown(0))
+            return;
 
-                if (umrahPanel.activeSelf)
-                    umrahPanel.SetActive(false);
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
 
-                
-            }
-        }
+        if (hajjPanel != null && hajjPanel.activeSelf)
+            hajjPanel.SetActive(false);
+
+        if (umrahPanel != null && umrahPanel.activeSelf)
+            umrahPanel.SetActive(false);
     }
 
+    /// <summary>Hajj step list + overview camera; closes Umrah UI.</summary>
     public void ShowHajj()
     {
-        hajjPanel.SetActive(true);
-        umrahPanel.SetActive(false);
-        
+        umrahCamera?.CancelView();
+        if (umrahPanel != null)
+            umrahPanel.SetActive(false);
+        if (hajjPanel != null)
+            hajjPanel.SetActive(true);
+        hajjCamera?.OpenStepsPanel();
     }
 
+    /// <summary>Umrah step list + overview camera; closes Hajj UI.</summary>
     public void ShowUmrah()
     {
-        
-        umrahPanel.SetActive(true);
-        hajjPanel.SetActive(false);
-        
+        hajjCamera?.CancelView();
+        if (hajjPanel != null)
+            hajjPanel.SetActive(false);
+        if (umrahPanel != null)
+            umrahPanel.SetActive(true);
+        umrahCamera?.OpenStepsPanel();
     }
 
-    
+    /// <summary>
+    /// General "Hajj" mode: exit guidance, return to start camera, hide panels.
+    /// Use for a dedicated Hajj button (separate from Hajj Guidance).
+    /// </summary>
+    public void OnHajjOverviewClicked()
+    {
+        if (hajjPanel != null)
+            hajjPanel.SetActive(false);
+        if (umrahPanel != null)
+            umrahPanel.SetActive(false);
+        hajjCamera?.CancelView();
+        umrahCamera?.CancelView();
+    }
 }

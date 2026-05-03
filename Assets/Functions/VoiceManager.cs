@@ -1,101 +1,52 @@
 using UnityEngine;
 
+/// <summary>
+/// Plays optional per-step narration. Assign clips in the inspector in the same order as
+/// CameraSwitcher / UmrahCameraSwitcher step indices (missing clips are skipped).
+/// </summary>
 public class VoiceGuidance : MonoBehaviour
 {
-    [Header("Audio Source")]
+    [Header("Audio")]
     public AudioSource audioSource;
 
-    [Header("Step Voices")]
-    public AudioClip ihramVoice;
-    public AudioClip tawafVoice;
-    public AudioClip saiVoice;
-    public AudioClip maqamVoice;
-    public AudioClip halqVoice;
+    [Tooltip("Played when a step has no clip assigned in the arrays below.")]
+    public AudioClip defaultNarrationClip;
 
-    private int currentStep = 0;
+    [Tooltip("Indices match Hajj CameraSwitcher: shower, ihram, makkah, kabba, maqam, sai, praying, mina, arafat, muzdalifah, rami, qurbani, halq.")]
+    public AudioClip[] hajjStepVoices = new AudioClip[13];
 
-    
+    [Tooltip("Indices match UmrahCameraSwitcher: shower, ihram, makkah, kabba, maqam, sai, halq.")]
+    public AudioClip[] umrahStepVoices = new AudioClip[7];
 
-    // NEXT
-    public void NextVoice()
+    public void PlayHajjStep(int stepIndex)
     {
-        if (currentStep < 4)
-        {
-            currentStep++;
-            PlayCurrentVoice();
-        }
+        PlayFromArray(hajjStepVoices, stepIndex);
     }
 
-    // PREVIOUS
-    public void PreviousVoice()
+    public void PlayUmrahStep(int stepIndex)
     {
-        if (currentStep > 0)
-        {
-            currentStep--;
-            PlayCurrentVoice();
-        }
+        PlayFromArray(umrahStepVoices, stepIndex);
     }
 
-    // PLAY CURRENT STEP VOICE
-    void PlayCurrentVoice()
+    public void StopVoice()
     {
+        if (audioSource != null && audioSource.isPlaying)
+            audioSource.Stop();
+    }
+
+    void PlayFromArray(AudioClip[] clips, int index)
+    {
+        if (audioSource == null || clips == null || index < 0 || index >= clips.Length)
+            return;
+
+        AudioClip clip = clips[index];
+        if (clip == null)
+            clip = defaultNarrationClip;
+        if (clip == null)
+            return;
+
         audioSource.Stop();
-
-        switch (currentStep)
-        {
-            case 0:
-                audioSource.clip = ihramVoice;
-                break;
-
-            case 1:
-                audioSource.clip = tawafVoice;
-                break;
-
-            case 2:
-                audioSource.clip = saiVoice;
-                break;
-
-            case 3:
-                audioSource.clip = maqamVoice;
-                break;
-
-            case 4:
-                audioSource.clip = halqVoice;
-                break;
-        }
-
+        audioSource.clip = clip;
         audioSource.Play();
-    }
-
-    // DIRECT PLAY FUNCTIONS
-
-    public void PlayIhramVoice()
-    {
-        currentStep = 0;
-        PlayCurrentVoice();
-    }
-
-    public void PlayTawafVoice()
-    {
-        currentStep = 1;
-        PlayCurrentVoice();
-    }
-
-    public void PlaySaiVoice()
-    {
-        currentStep = 2;
-        PlayCurrentVoice();
-    }
-
-    public void PlayMaqamVoice()
-    {
-        currentStep = 3;
-        PlayCurrentVoice();
-    }
-
-    public void PlayHalqVoice()
-    {
-        currentStep = 4;
-        PlayCurrentVoice();
     }
 }

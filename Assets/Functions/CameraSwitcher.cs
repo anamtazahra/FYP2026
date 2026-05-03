@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using Cinemachine;
@@ -26,18 +24,18 @@ public class CameraSwitcher : MonoBehaviour
     public GameObject stepsPanel;
     public GameObject navigationPanel;
 
-     [Header("Step Name UI")]
-
+    [Header("Step Name UI")]
     public GameObject stepNameBG;
     public TextMeshProUGUI stepNameText;
 
     [Header("Step Names")]
-
     public string[] stepNames;
 
-    private CinemachineVirtualCamera[] allCams;
+    [Header("Voice (optional)")]
+    public VoiceGuidance voiceGuidance;
 
-    int currentIndex = 0;
+    CinemachineVirtualCamera[] allCams;
+    int currentIndex;
 
     void Start()
     {
@@ -60,120 +58,79 @@ public class CameraSwitcher : MonoBehaviour
 
         ShowStartCamera();
 
-        navigationPanel.SetActive(false);
-        stepsPanel.SetActive(false);
+        if (navigationPanel != null)
+            navigationPanel.SetActive(false);
+        if (stepsPanel != null)
+            stepsPanel.SetActive(false);
     }
 
-    // START CAMERA
+    public void OpenStepsPanel()
+    {
+        if (navigationPanel != null)
+            navigationPanel.SetActive(false);
+        if (stepNameBG != null)
+            stepNameBG.SetActive(false);
+        if (stepsPanel != null)
+            stepsPanel.SetActive(true);
+        ShowStartCamera();
+    }
+
     void ShowStartCamera()
     {
         ResetPriorities();
-        startCam.Priority = 10;
+        if (startCam != null)
+            startCam.Priority = 10;
     }
 
-    // COMMON FUNCTION
     void ShowCamera(int index)
     {
         currentIndex = index;
 
         ResetPriorities();
 
-        allCams[index].Priority = 10;
+        if (allCams != null && index >= 0 && index < allCams.Length && allCams[index] != null)
+            allCams[index].Priority = 10;
 
-        // Panels
-        stepsPanel.SetActive(false);
-        navigationPanel.SetActive(true);
+        if (stepsPanel != null)
+            stepsPanel.SetActive(false);
+        if (navigationPanel != null)
+            navigationPanel.SetActive(true);
 
         ShowStepName(index);
-
+        voiceGuidance?.PlayHajjStep(index);
     }
-
-    // =========================
-    // SHOW STEP NAME
-    // =========================
 
     void ShowStepName(int index)
     {
+        if (stepNames == null || stepNameText == null)
+            return;
+
         if (index >= 0 && index < stepNames.Length)
         {
-            // Show Background Panel
-            stepNameBG.SetActive(true);
-
-            // Change Text
+            if (stepNameBG != null)
+                stepNameBG.SetActive(true);
             stepNameText.text = stepNames[index];
         }
     }
 
-    // BUTTON FUNCTIONS
+    public void ShowShower() => ShowCamera(0);
+    public void ShowIhram() => ShowCamera(1);
+    public void ShowMakkah() => ShowCamera(2);
+    public void ShowKabba() => ShowCamera(3);
+    public void ShowMaqamIbrahimi() => ShowCamera(4);
+    public void ShowSai() => ShowCamera(5);
+    public void ShowHalq() => ShowCamera(12);
+    public void ShowPraying() => ShowCamera(6);
+    public void ShowMina() => ShowCamera(7);
+    public void ShowArafat() => ShowCamera(8);
+    public void ShowMuzdalifah() => ShowCamera(9);
+    public void ShowRami() => ShowCamera(10);
+    public void ShowQurbani() => ShowCamera(11);
 
-    public void ShowShower()
-    {
-        ShowCamera(0);
-    }
-
-    public void ShowIhram()
-    {
-        ShowCamera(1);
-    }
-
-    public void ShowMakkah()
-    {
-        ShowCamera(2);
-    }
-
-    public void ShowKabba()
-    {
-        ShowCamera(3);
-    }
-
-    public void ShowMaqamIbrahimi()
-    {
-        ShowCamera(4);
-    }
-
-    public void ShowSai()
-    {
-        ShowCamera(5);
-    }
-
-    public void ShowHalq()
-    {
-        ShowCamera(12);
-    }
-
-    public void ShowPraying()
-    {
-        ShowCamera(6);
-    }
-
-    public void ShowMina()
-    {
-        ShowCamera(7);
-    }
-
-    public void ShowArafat()
-    {
-        ShowCamera(8);
-    }
-
-    public void ShowMuzdalifah()
-    {
-        ShowCamera(9);
-    }
-
-    public void ShowRami()
-    {
-        ShowCamera(10);
-    }
-
-    public void ShowQurbani()
-    {
-        ShowCamera(11);
-    }
-
-    // NEXT BUTTON
     public void NextStep()
     {
+        if (allCams == null)
+            return;
         if (currentIndex < allCams.Length - 1)
         {
             currentIndex++;
@@ -181,9 +138,10 @@ public class CameraSwitcher : MonoBehaviour
         }
     }
 
-    // PREVIOUS BUTTON
     public void PreviousStep()
     {
+        if (allCams == null)
+            return;
         if (currentIndex > 0)
         {
             currentIndex--;
@@ -191,26 +149,31 @@ public class CameraSwitcher : MonoBehaviour
         }
     }
 
-    // CANCEL BUTTON
     public void CancelView()
     {
-        navigationPanel.SetActive(false);
-        stepsPanel.SetActive(false);
+        if (navigationPanel != null)
+            navigationPanel.SetActive(false);
+        if (stepsPanel != null)
+            stepsPanel.SetActive(false);
+        if (stepNameBG != null)
+            stepNameBG.SetActive(false);
 
-          // Hide Step Name UI
-        stepNameBG.SetActive(false);
-
+        voiceGuidance?.StopVoice();
         ShowStartCamera();
     }
 
-    // RESET
     void ResetPriorities()
     {
-        startCam.Priority = 0;
+        if (startCam != null)
+            startCam.Priority = 0;
+
+        if (allCams == null)
+            return;
 
         foreach (CinemachineVirtualCamera cam in allCams)
         {
-            cam.Priority = 0;
+            if (cam != null)
+                cam.Priority = 0;
         }
     }
 }
